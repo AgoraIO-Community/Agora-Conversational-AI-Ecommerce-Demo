@@ -7,6 +7,7 @@ A modern e-commerce product page with an integrated AI voice assistant powered b
 ## ✨ Features
 
 ### 🎯 **E-Commerce Product Page**
+
 - Beautiful, responsive iPhone 15 Pro product showcase
 - High-quality product images and specifications
 - Pricing with discount badges and promotional offers
@@ -14,6 +15,7 @@ A modern e-commerce product page with an integrated AI voice assistant powered b
 - Modern UI with Tailwind CSS and shadcn/ui components
 
 ### 🎤 **AI Voice Assistant**
+
 - **Real-time voice conversations** with AI sales agent
 - **Natural language processing** for product inquiries
 - **TTS-optimized responses** with proper pronunciation
@@ -21,6 +23,7 @@ A modern e-commerce product page with an integrated AI voice assistant powered b
 - **Floating widget design** that doesn't block page scrolling
 
 ### 🔧 **Technical Features**
+
 - **Agora RTC** for real-time audio communication
 - **Agora Conversational AI** for intelligent voice responses
 - **OpenAI GPT-4** for natural language understanding
@@ -41,22 +44,26 @@ A modern e-commerce product page with an integrated AI voice assistant powered b
 ### Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone <your-repo-url>
    cd agora-ecommerce-demo
    ```
 
 2. **Install dependencies**
+
    ```bash
    pnpm install
    ```
 
 3. **Set up environment variables**
+
    ```bash
    cp .env.example .env.local
    ```
-   
+
    Fill in your API credentials in `.env.local`:
+
    ```env
    # Agora Configuration
    NEXT_PUBLIC_AGORA_APP_ID=your_agora_app_id
@@ -74,6 +81,7 @@ A modern e-commerce product page with an integrated AI voice assistant powered b
    ```
 
 4. **Run the development server**
+
    ```bash
    pnpm dev
    ```
@@ -84,15 +92,19 @@ A modern e-commerce product page with an integrated AI voice assistant powered b
 ## 🎯 How It Works
 
 ### 1. **Product Browsing**
+
 Users can browse the iPhone 15 Pro product page, view specifications, pricing, and features.
 
 ### 2. **Voice AI Integration**
+
 - Click "Hablar con IA" to open the voice assistant
 - The AI agent joins the same Agora channel as the user
 - Real-time voice conversation with natural language processing
 
 ### 3. **AI Sales Agent**
+
 The AI is configured with:
+
 - **Product knowledge** about iPhone 15 Pro specifications
 - **Sales techniques** including urgency, benefits, and calls-to-action
 - **TTS optimization** for natural pronunciation of numbers and currency
@@ -111,16 +123,19 @@ The AI is configured with:
 ```
 
 ### **Frontend (Next.js)**
+
 - **Product Page**: Beautiful e-commerce showcase
 - **Voice Widget**: Floating chat interface
 - **Agora RTC**: Real-time audio communication
 - **State Management**: React hooks for connection status
 
 ### **Backend (API Routes)**
+
 - **`/api/agora/start-agent`**: Initiates AI agent in voice channel
 - **`/api/agora/stop-agent`**: Terminates AI agent session
 
 ### **AI Integration**
+
 - **Agora Conversational AI**: Manages voice conversations
 - **OpenAI GPT-4**: Natural language understanding
 - **Azure TTS**: Text-to-speech synthesis
@@ -128,12 +143,14 @@ The AI is configured with:
 ## 🎨 UI Components
 
 ### **Product Page**
+
 - Responsive product showcase with image gallery
 - Pricing display with discount badges
 - Technical specifications in organized cards
 - Call-to-action buttons for purchase and AI assistance
 
 ### **Voice Widget**
+
 - **Floating Design**: Non-blocking bottom-right corner placement
 - **Status Indicators**: Visual feedback for connection states
 - **Voice Controls**: Mute/unmute and call management
@@ -142,7 +159,9 @@ The AI is configured with:
 ## 🔧 Configuration
 
 ### **AI Agent Settings**
+
 The AI agent is configured with:
+
 - **Personality**: Sales-focused, enthusiastic, persuasive
 - **Language**: Spanish (Colombian dialect)
 - **TTS Voice**: `es-CO-SalomeNeural` (Colombian Spanish)
@@ -150,7 +169,9 @@ The AI agent is configured with:
 - **Temperature**: 0.8 for dynamic, engaging responses
 
 ### **TTS Optimization**
+
 Special instructions ensure natural pronunciation:
+
 - Numbers written in words: "cuatro millones" instead of "4,000,000"
 - Currency explicit: "pesos colombianos" instead of "COP"
 - Technical terms: "cuarenta y ocho megapíxeles" instead of "48MP"
@@ -164,6 +185,7 @@ Special instructions ensure natural pronunciation:
 ## 🛠️ Development
 
 ### **Available Scripts**
+
 ```bash
 pnpm dev          # Start development server
 pnpm build        # Build for production
@@ -172,6 +194,7 @@ pnpm lint         # Run ESLint
 ```
 
 ### **Project Structure**
+
 ```
 ├── app/                    # Next.js App Router
 │   ├── api/agora/         # API routes for Agora integration
@@ -186,23 +209,25 @@ pnpm lint         # Run ESLint
 
 ## 🔐 Environment Variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `NEXT_PUBLIC_AGORA_APP_ID` | Agora App ID for client-side | ✅ |
-| `AGORA_APP_ID` | Agora App ID for server-side | ✅ |
-| `AGORA_CUSTOMER_ID` | Agora Customer ID | ✅ |
-| `AGORA_CUSTOMER_SECRET` | Agora Customer Secret | ✅ |
-| `AGORA_TEMP_TOKEN` | Agora Temporary Token | ✅ |
-| `OPENAI_API_KEY` | OpenAI API Key | ✅ |
-| `AZURE_TTS_KEY` | Azure TTS API Key | ✅ |
-| `AZURE_TTS_REGION` | Azure TTS Region | ✅ |
+| Variable                   | Description                  | Required |
+| -------------------------- | ---------------------------- | -------- |
+| `NEXT_PUBLIC_AGORA_APP_ID` | Agora App ID for client-side | ✅       |
+| `AGORA_APP_ID`             | Agora App ID for server-side | ✅       |
+| `AGORA_CUSTOMER_ID`        | Agora Customer ID            | ✅       |
+| `AGORA_CUSTOMER_SECRET`    | Agora Customer Secret        | ✅       |
+| `AGORA_TEMP_TOKEN`         | Agora Temporary Token        | ✅       |
+| `OPENAI_API_KEY`           | OpenAI API Key               | ✅       |
+| `AZURE_TTS_KEY`            | Azure TTS API Key            | ✅       |
+| `AZURE_TTS_REGION`         | Azure TTS Region             | ✅       |
 
 ## 🌐 API Endpoints
 
 ### **POST /api/agora/start-agent**
+
 Initiates an AI agent in the specified Agora channel.
 
 **Request Body:**
+
 ```json
 {
   "channel": "product-demo-1234567890",
@@ -211,6 +236,7 @@ Initiates an AI agent in the specified Agora channel.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -221,9 +247,11 @@ Initiates an AI agent in the specified Agora channel.
 ```
 
 ### **POST /api/agora/stop-agent**
+
 Terminates the specified AI agent.
 
 **Request Body:**
+
 ```json
 {
   "agentId": "A42AV82KP36KE23KN89HC24RV47RJ89H"
@@ -231,6 +259,7 @@ Terminates the specified AI agent.
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -241,18 +270,21 @@ Terminates the specified AI agent.
 ## 🎯 Use Cases
 
 ### **E-Commerce**
+
 - Product information and specifications
 - Pricing and promotional offers
 - Purchase assistance and recommendations
 - Customer support and FAQs
 
 ### **Sales & Marketing**
+
 - Lead qualification and nurturing
 - Product demonstrations
 - Upselling and cross-selling
 - Customer engagement
 
 ### **Customer Service**
+
 - 24/7 automated support
 - Multilingual assistance
 - Voice-first interactions
@@ -261,13 +293,16 @@ Terminates the specified AI agent.
 ## 🚀 Deployment
 
 ### **Vercel (Recommended)**
+
 1. Push your code to GitHub
 2. Connect your repository to Vercel
 3. Add environment variables in Vercel dashboard
 4. Deploy automatically
 
 ### **Other Platforms**
+
 The app can be deployed to any platform that supports Next.js:
+
 - Netlify
 - AWS Amplify
 - Railway

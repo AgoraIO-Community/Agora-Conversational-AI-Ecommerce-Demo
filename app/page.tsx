@@ -42,7 +42,7 @@ export default function ProductPage() {
 
     try {
       // STEP 1: User joins Agora channel FIRST
-      console.log("[v0] User joining channel first:", newChannel);
+      console.log("User joining channel first:", newChannel);
 
       // Pass the channel directly to avoid state timing issues
       await connectToAgora(newChannel);
@@ -62,21 +62,21 @@ export default function ProductPage() {
       });
 
       const data = await response.json();
-      console.log("[v0] Agent start response:", data);
+      console.log("Agent start response:", data);
 
       if (data.success) {
         setAgentId(data.agentId);
         setConnectionStatus("¡Conectado! Habla ahora con el agente IA");
-        console.log("[v0] Agent ID:", data.agentId);
+        console.log("Agent ID:", data.agentId);
         console.log(
-          "[v0] Both user and agent should now be in channel:",
+          "Both user and agent should now be in channel:",
           newChannel
         );
       } else {
         throw new Error(data.error || "Error al iniciar agente");
       }
     } catch (error) {
-      console.error("[v0] Error starting Agora session:", error);
+      console.error("Error starting Agora session:", error);
       setConnectionStatus("Error de conexión");
       // Clean up user connection if agent fails
       await disconnectFromAgora();
@@ -104,7 +104,7 @@ export default function ProductPage() {
       setConnectionStatus("Desconectado");
       setIsChatOpen(false);
     } catch (error) {
-      console.error("[v0] Error stopping Agora agent:", error);
+      console.error("Error stopping Agora agent:", error);
       setConnectionStatus("Error al desconectar");
     }
   };

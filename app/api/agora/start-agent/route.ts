@@ -105,14 +105,14 @@ REGLAS IMPORTANTES PARA TTS (Text-to-Speech):
       `${process.env.AGORA_CUSTOMER_ID}:${process.env.AGORA_CUSTOMER_SECRET}`
     ).toString("base64");
 
-    console.log("[v0] ===== AI AGENT JOINING AGORA CHANNEL =====");
-    console.log("[v0] Making real API call to Agora:", agoraApiUrl);
-    console.log(
-      "[v0] Using credentials for customer:",
-      process.env.AGORA_CUSTOMER_ID
-    );
-    console.log("[v0] Agent joining channel:", channel);
-    console.log("[v0] Agent config:", JSON.stringify(agoraConfig, null, 2));
+        console.log("===== AI AGENT JOINING AGORA CHANNEL =====");
+        console.log("Making real API call to Agora:", agoraApiUrl);
+        console.log(
+          "Using credentials for customer:",
+          process.env.AGORA_CUSTOMER_ID
+        );
+        console.log("Agent joining channel:", channel);
+        console.log("Agent config:", JSON.stringify(agoraConfig, null, 2));
 
     const response = await fetch(agoraApiUrl, {
       method: "POST",
@@ -123,31 +123,31 @@ REGLAS IMPORTANTES PARA TTS (Text-to-Speech):
       body: JSON.stringify(agoraConfig),
     });
 
-    console.log("[v0] Agora API response status:", response.status);
-    console.log(
-      "[v0] Agora API response headers:",
-      Object.fromEntries(response.headers.entries())
-    );
+        console.log("Agora API response status:", response.status);
+        console.log(
+          "Agora API response headers:",
+          Object.fromEntries(response.headers.entries())
+        );
 
-    const result = await response.json();
-    console.log("[v0] Agora API response:", result);
+        const result = await response.json();
+        console.log("Agora API response:", result);
 
-    // Handle the actual API response
-    if (!response.ok) {
-      console.error("[v0] Agora API error details:", {
-        status: response.status,
-        statusText: response.statusText,
-        response: result,
-      });
-      throw new Error(
-        `Agora API error: ${response.status} ${
-          response.statusText
-        } - ${JSON.stringify(result)}`
-      );
-    }
+        // Handle the actual API response
+        if (!response.ok) {
+          console.error("Agora API error details:", {
+            status: response.status,
+            statusText: response.statusText,
+            response: result,
+          });
+          throw new Error(
+            `Agora API error: ${response.status} ${
+              response.statusText
+            } - ${JSON.stringify(result)}`
+          );
+        }
 
-    console.log("[v0] ===== AI AGENT SUCCESSFULLY JOINED CHANNEL =====");
-    console.log("[v0] Agora agent started successfully:", result);
+        console.log("===== AI AGENT SUCCESSFULLY JOINED CHANNEL =====");
+        console.log("Agora agent started successfully:", result);
 
     return NextResponse.json({
       success: true,
@@ -156,7 +156,7 @@ REGLAS IMPORTANTES PARA TTS (Text-to-Speech):
       message: "Agente de IA conectado exitosamente",
     });
   } catch (error) {
-    console.error("[v0] Error starting Agora agent:", error);
+        console.error("Error starting Agora agent:", error);
     return NextResponse.json(
       {
         success: false,

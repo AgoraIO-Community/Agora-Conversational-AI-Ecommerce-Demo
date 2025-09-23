@@ -19,8 +19,8 @@ export async function POST(request: NextRequest) {
       `${process.env.AGORA_CUSTOMER_ID}:${process.env.AGORA_CUSTOMER_SECRET}`
     ).toString("base64");
 
-    console.log("[v0] Making real API call to stop Agora agent:", agoraApiUrl);
-    console.log("[v0] Stopping agent ID:", agentId);
+    console.log("Making real API call to stop Agora agent:", agoraApiUrl);
+    console.log("Stopping agent ID:", agentId);
 
     const response = await fetch(agoraApiUrl, {
       method: "POST",
@@ -29,9 +29,9 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log("[v0] Agora stop API response status:", response.status);
+    console.log("Agora stop API response status:", response.status);
     console.log(
-      "[v0] Agora stop API response headers:",
+      "Agora stop API response headers:",
       Object.fromEntries(response.headers.entries())
     );
 
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       } catch (e) {
         errorResult = { message: response.statusText };
       }
-      console.log("[v0] Agora stop API error response:", errorResult);
+        console.log("Agora stop API error response:", errorResult);
       throw new Error(
         `Agora API error: ${response.status} ${
           response.statusText
@@ -53,14 +53,14 @@ export async function POST(request: NextRequest) {
 
     // Success response - empty body according to docs
     // Don't try to parse JSON for successful responses
-    console.log("[v0] Agora agent stopped successfully - empty response body");
+    console.log("Agora agent stopped successfully - empty response body");
 
     return NextResponse.json({
       success: true,
       message: "Agente de IA desconectado exitosamente",
     });
   } catch (error) {
-    console.error("[v0] Error stopping Agora agent:", error);
+    console.error("Error stopping Agora agent:", error);
     return NextResponse.json(
       {
         success: false,
