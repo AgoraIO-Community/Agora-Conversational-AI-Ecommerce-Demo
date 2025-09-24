@@ -4,6 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Star,
   ShoppingCart,
   MessageCircle,
@@ -12,15 +19,30 @@ import {
   MicOff,
   Phone,
   PhoneOff,
+  Globe,
+  Minimize2,
+  Maximize2,
 } from "lucide-react";
 import { useAgoraVoice } from "@/hooks/use-agora-voice";
+import { useTranslations } from "@/hooks/use-translations";
+import { countries, getCountryByLanguage } from "@/lib/countries";
 
 export default function ProductPage() {
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [agentId, setAgentId] = useState<string | null>(null);
   const [channel, setChannel] = useState<string>("");
-  const [connectionStatus, setConnectionStatus] =
-    useState<string>("Desconectado");
+  const [connectionStatus, setConnectionStatus] = useState<string>("");
+  // Use the translation hook
+  const { t, language, changeLanguage } = useTranslations("en");
+
+  // Get current country
+  const currentCountry = getCountryByLanguage(language);
+
+  // Initialize connection status with translated text
+  useEffect(() => {
+    setConnectionStatus(t.disconnected);
+  }, [t.disconnected]);
 
   const {
     isConnected: isAgoraConnected,
@@ -38,7 +60,7 @@ export default function ProductPage() {
   const startAgoraAgent = async () => {
     const newChannel = `product-demo-${Date.now()}`;
     setChannel(newChannel);
-    setConnectionStatus("Conectando usuario al canal de voz...");
+    setConnectionStatus(t.connectingUser);
 
     try {
       // STEP 1: User joins Agora channel FIRST
@@ -47,7 +69,7 @@ export default function ProductPage() {
       // Pass the channel directly to avoid state timing issues
       await connectToAgora(newChannel);
 
-      setConnectionStatus("Usuario conectado. Iniciando agente IA...");
+      setConnectionStatus(t.userConnected);
 
       // STEP 2: Then start AI agent to join the same channel
       const response = await fetch("/api/agora/start-agent", {
@@ -57,7 +79,7 @@ export default function ProductPage() {
         },
         body: JSON.stringify({
           channel: newChannel,
-          language: "es-CO",
+          language: currentCountry?.apiLanguage || "en-US",
         }),
       });
 
@@ -66,18 +88,18 @@ export default function ProductPage() {
 
       if (data.success) {
         setAgentId(data.agentId);
-        setConnectionStatus("¡Conectado! Habla ahora con el agente IA");
+        setConnectionStatus(t.connected);
         console.log("Agent ID:", data.agentId);
         console.log(
           "Both user and agent should now be in channel:",
           newChannel
         );
       } else {
-        throw new Error(data.error || "Error al iniciar agente");
+        throw new Error(data.error || "Error starting agent");
       }
     } catch (error) {
       console.error("Error starting Agora session:", error);
-      setConnectionStatus("Error de conexión");
+      setConnectionStatus(t.error);
       // Clean up user connection if agent fails
       await disconnectFromAgora();
     }
@@ -86,7 +108,7 @@ export default function ProductPage() {
   const stopAgoraAgent = async () => {
     if (!agentId) return;
 
-    setConnectionStatus("Desconectando...");
+    setConnectionStatus(t.disconnecting);
 
     try {
       await disconnectFromAgora();
@@ -96,16 +118,19 @@ export default function ProductPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ agentId }),
+        body: JSON.stringify({
+          agentId,
+          language: currentCountry?.apiLanguage || "en-US",
+        }),
       });
 
       setAgentId(null);
       setChannel("");
-      setConnectionStatus("Desconectado");
+      setConnectionStatus(t.disconnected);
       setIsChatOpen(false);
     } catch (error) {
       console.error("Error stopping Agora agent:", error);
-      setConnectionStatus("Error al desconectar");
+      setConnectionStatus(t.error);
     }
   };
 
@@ -119,45 +144,97 @@ export default function ProductPage() {
 
   useEffect(() => {
     if (isAgoraConnected && agentId) {
-      setConnectionStatus("¡Conectado! Habla ahora con el agente IA");
+      setConnectionStatus(t.connected);
     } else if (isAgoraConnecting) {
-      setConnectionStatus("Conectando al canal de voz...");
+      setConnectionStatus(t.connectingUser);
     }
-  }, [isAgoraConnected, isAgoraConnecting, agentId]);
+  }, [
+    isAgoraConnected,
+    isAgoraConnecting,
+    agentId,
+    t.connected,
+    t.connectingUser,
+  ]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100">
       {/* Header */}
-      <header className="border-b border-border bg-card shadow-sm">
+      <header className="border-b border-slate-200 bg-slate-50/90 backdrop-blur-md shadow-sm">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <h1 className="text-2xl font-bold text-foreground">TechStore</h1>
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                {t.techStore}
+              </h1>
               <nav className="hidden md:flex space-x-6">
                 <a
                   href="#"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-slate-600 hover:text-blue-600 transition-colors font-medium"
                 >
-                  Productos
+                  {t.products}
                 </a>
                 <a
                   href="#"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-slate-600 hover:text-blue-600 transition-colors font-medium"
                 >
-                  Ofertas
+                  {t.offers}
                 </a>
                 <a
                   href="#"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-slate-600 hover:text-blue-600 transition-colors font-medium"
                 >
-                  Soporte
+                  {t.support}
                 </a>
               </nav>
             </div>
             <div className="flex items-center space-x-4">
-              <Button variant="outline" size="sm">
+              {/* Country Selector */}
+              <Select
+                value={language}
+                onValueChange={(
+                  value:
+                    | "en"
+                    | "es"
+                    | "pt"
+                    | "zh"
+                    | "ar"
+                    | "ja"
+                    | "fr"
+                    | "de"
+                    | "es_es"
+                    | "it"
+                ) => {
+                  changeLanguage(value);
+                }}
+              >
+                <SelectTrigger className="w-[200px] bg-slate-100/80 backdrop-blur-sm border-slate-300 hover:border-slate-400 transition-colors">
+                  {currentCountry && (
+                    <>
+                      <span className="mr-2 text-lg">
+                        {currentCountry.flag}
+                      </span>
+                      <span className="font-medium">{currentCountry.name}</span>
+                    </>
+                  )}
+                </SelectTrigger>
+                <SelectContent>
+                  {countries.map((country) => (
+                    <SelectItem key={country.code} value={country.language}>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-lg">{country.flag}</span>
+                        <span>{country.name}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-slate-100/80 backdrop-blur-sm border-slate-300 hover:border-slate-400 hover:bg-slate-200/80 transition-colors"
+              >
                 <ShoppingCart className="h-4 w-4 mr-2" />
-                Carrito (0)
+                {t.cart}
               </Button>
             </div>
           </div>
@@ -165,27 +242,27 @@ export default function ProductPage() {
       </header>
 
       {/* Product Section */}
-      <main className="container mx-auto px-4 py-8">
-        <div className="grid lg:grid-cols-2 gap-12">
+      <main className="container mx-auto px-4 py-12">
+        <div className="grid lg:grid-cols-2 gap-16">
           {/* Product Image */}
           <div className="space-y-4">
-            <div className="aspect-square bg-muted rounded-lg overflow-hidden">
+            <div className="aspect-square bg-gradient-to-br from-slate-200 to-slate-300 rounded-2xl overflow-hidden shadow-xl">
               <img
-                src="/iphone-15-pro-titanium-design-front-view.jpg"
-                alt="iPhone 15 Pro"
-                className="w-full h-full object-cover"
+                src="/cosmic-orange-6.jpeg"
+                alt="iPhone 17 Pro"
+                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
               />
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-4 gap-3">
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="aspect-square bg-muted rounded-md overflow-hidden"
+                  className="aspect-square bg-slate-200 rounded-xl overflow-hidden shadow-md cursor-pointer hover:shadow-lg transition-all duration-300 hover:scale-105"
                 >
                   <img
-                    src={`/iphone-15-pro-angle-.jpg?key=wrieq&height=150&width=150&query=iPhone 15 Pro angle ${i} titanium`}
+                    src={`/cosmic-orange-${i}.jpeg`}
                     alt={`Vista ${i}`}
-                    className="w-full h-full object-cover cursor-pointer hover:opacity-80 transition-opacity"
+                    className="w-full h-full object-cover"
                   />
                 </div>
               ))}
@@ -193,161 +270,212 @@ export default function ProductPage() {
           </div>
 
           {/* Product Details */}
-          <div className="space-y-6">
+          <div className="space-y-8">
             <div>
-              <Badge variant="secondary" className="mb-2">
-                Nuevo Lanzamiento
+              <Badge
+                variant="secondary"
+                className="mb-4 bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border-green-200 px-4 py-2"
+              >
+                {t.newRelease}
               </Badge>
-              <h1 className="text-3xl font-bold text-foreground mb-2">
-                iPhone 15 Pro 256GB
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent mb-4">
+                iPhone 17 Pro 256GB
               </h1>
-              <div className="flex items-center space-x-2 mb-4">
+              <div className="flex items-center space-x-3 mb-6">
                 <div className="flex items-center">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
-                      className="h-4 w-4 fill-yellow-400 text-yellow-400"
+                      className="h-5 w-5 fill-yellow-400 text-yellow-400 drop-shadow-sm"
                     />
                   ))}
                 </div>
-                <span className="text-muted-foreground">
-                  (4.9) • 12,847 reseñas
-                </span>
+                <span className="text-slate-600 font-medium">{t.reviews}</span>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl font-bold text-foreground">
-                  $4,299,000
+            <div className="space-y-6">
+              <div className="flex items-baseline space-x-4">
+                <span className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                  {t.price}
                 </span>
-                <span className="text-lg text-muted-foreground line-through">
-                  $4,799,000
+                <span className="text-xl text-slate-400 line-through">
+                  {t.originalPrice}
                 </span>
-                <Badge variant="destructive">10% OFF</Badge>
+                <Badge
+                  variant="destructive"
+                  className="bg-red-500 hover:bg-red-600 px-3 py-1 text-sm font-semibold"
+                >
+                  {t.discount}
+                </Badge>
               </div>
-              <p className="text-muted-foreground">
-                Experimenta la innovación más avanzada de Apple con el iPhone 15
-                Pro. Diseño en titanio, chip A17 Pro revolucionario, y el
-                sistema de cámaras Pro más avanzado hasta ahora.
+              <p className="text-slate-600 text-lg leading-relaxed">
+                {t.description}
               </p>
             </div>
 
             {/* Features */}
-            <div className="space-y-3">
-              <h3 className="font-semibold text-foreground">
-                Características principales:
+            <div className="space-y-4">
+              <h3 className="text-xl font-bold text-slate-800">
+                {t.mainFeatures}
               </h3>
-              <ul className="space-y-2 text-muted-foreground">
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-primary rounded-full mr-3"></div>
-                  Pantalla Super Retina XDR de 6.1" con ProMotion 120Hz
+              <ul className="space-y-3 text-slate-600">
+                <li className="flex items-start">
+                  <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mr-4 mt-1 flex-shrink-0"></div>
+                  <span>{t.screen}</span>
                 </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-primary rounded-full mr-3"></div>
-                  Sistema de cámaras Pro: 48MP Principal + 12MP Ultra Gran
-                  Angular + 12MP Teleobjetivo
+                <li className="flex items-start">
+                  <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mr-4 mt-1 flex-shrink-0"></div>
+                  <span>{t.camera}</span>
                 </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-primary rounded-full mr-3"></div>
-                  Chip A17 Pro con GPU de 6 núcleos
+                <li className="flex items-start">
+                  <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mr-4 mt-1 flex-shrink-0"></div>
+                  <span>{t.chip}</span>
                 </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-primary rounded-full mr-3"></div>
-                  256GB de almacenamiento + 8GB RAM
+                <li className="flex items-start">
+                  <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mr-4 mt-1 flex-shrink-0"></div>
+                  <span>{t.storage}</span>
                 </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-primary rounded-full mr-3"></div>
-                  Diseño en titanio con Ceramic Shield
+                <li className="flex items-start">
+                  <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mr-4 mt-1 flex-shrink-0"></div>
+                  <span>{t.design}</span>
                 </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-primary rounded-full mr-3"></div>
-                  USB-C con soporte para USB 3 y Thunderbolt
+                <li className="flex items-start">
+                  <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mr-4 mt-1 flex-shrink-0"></div>
+                  <span>{t.usb}</span>
                 </li>
               </ul>
             </div>
 
             {/* Action Buttons */}
-            <div className="space-y-4">
+            <div className="space-y-6">
               <div className="flex space-x-4">
-                <Button size="lg" className="flex-1">
+                <Button
+                  size="lg"
+                  className="flex-1 bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                >
                   <ShoppingCart className="h-5 w-5 mr-2" />
-                  Agregar al Carrito
+                  {t.addToCart}
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
                   onClick={() => setIsChatOpen(true)}
-                  className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 text-white border-0 hover:from-blue-700 hover:to-purple-700"
+                  className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 text-white border-0 hover:from-blue-700 hover:to-purple-700 shadow-lg hover:shadow-xl transition-all duration-300"
                 >
                   <MessageCircle className="h-5 w-5 mr-2" />
-                  Hablar con IA
+                  {t.talkToAI}
                 </Button>
               </div>
-              <p className="text-sm text-muted-foreground text-center">
-                Envío gratis • Garantía Apple de 1 año • Devolución en 14 días
-              </p>
+              <div className="bg-slate-100 border border-slate-200 rounded-lg p-3">
+                <p className="text-xs text-slate-600 text-center">
+                  {t.freeShipping}
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Additional Product Info */}
-        <div className="mt-16 grid md:grid-cols-3 gap-8">
-          <Card className="shadow-sm">
-            <CardContent className="p-6">
-              <h3 className="font-semibold mb-3 text-foreground">
-                Especificaciones Técnicas
+        <div className="mt-20 grid md:grid-cols-3 gap-8">
+          <Card className="shadow-md hover:shadow-lg transition-all duration-300 bg-slate-100/90 backdrop-blur-sm border border-slate-200">
+            <CardContent className="p-8">
+              <h3 className="text-xl font-bold mb-6 text-slate-800">
+                {t.technicalSpecs}
               </h3>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <div className="flex justify-between">
-                  <span>Sistema Operativo:</span>
-                  <span>iOS 17</span>
+              <div className="space-y-4 text-sm">
+                <div className="flex justify-between items-center py-2 border-b border-slate-100">
+                  <span className="text-slate-600 font-medium">
+                    {t.operatingSystem}
+                  </span>
+                  <span className="text-slate-800 font-semibold">
+                    {t.operatingSystemValue}
+                  </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Conectividad:</span>
-                  <span>5G, WiFi 6E, Bluetooth 5.3</span>
+                <div className="flex justify-between items-center py-2 border-b border-slate-100">
+                  <span className="text-slate-600 font-medium">
+                    {t.connectivity}
+                  </span>
+                  <span className="text-slate-800 font-semibold">
+                    {t.connectivityValue}
+                  </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Resistencia:</span>
-                  <span>IP68</span>
+                <div className="flex justify-between items-center py-2 border-b border-slate-100">
+                  <span className="text-slate-600 font-medium">
+                    {t.resistance}
+                  </span>
+                  <span className="text-slate-800 font-semibold">
+                    {t.resistanceValue}
+                  </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Colores:</span>
-                  <span>Titanio Natural, Azul, Blanco, Negro</span>
+                <div className="flex justify-between items-center py-2 border-b border-slate-100">
+                  <span className="text-slate-600 font-medium">{t.colors}</span>
+                  <span className="text-slate-800 font-semibold">
+                    {t.colorsValue}
+                  </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Peso:</span>
-                  <span>187g</span>
+                <div className="flex justify-between items-center py-2">
+                  <span className="text-slate-600 font-medium">{t.weight}</span>
+                  <span className="text-slate-800 font-semibold">
+                    {t.weightValue}
+                  </span>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm">
-            <CardContent className="p-6">
-              <h3 className="font-semibold mb-3 text-foreground">
-                ¿Por qué elegir iPhone 15 Pro?
+          <Card className="shadow-md hover:shadow-lg transition-all duration-300 bg-slate-100/90 backdrop-blur-sm border border-slate-200">
+            <CardContent className="p-8">
+              <h3 className="text-xl font-bold mb-6 text-slate-800">
+                {t.whyChoose}
               </h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>• Rendimiento excepcional con chip A17 Pro</li>
-                <li>• Fotografía profesional con zoom óptico 3x</li>
-                <li>• Diseño premium en titanio ultraliviano</li>
-                <li>• Actualizaciones iOS garantizadas por años</li>
-                <li>• Ecosistema Apple completo</li>
+              <ul className="space-y-3 text-sm">
+                <li className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.performance}</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.photography}</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.premiumDesign}</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.iosUpdates}</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.appleEcosystem}</span>
+                </li>
               </ul>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm">
-            <CardContent className="p-6">
-              <h3 className="font-semibold mb-3 text-foreground">
-                Soporte y Garantía
+          <Card className="shadow-md hover:shadow-lg transition-all duration-300 bg-slate-100/90 backdrop-blur-sm border border-slate-200">
+            <CardContent className="p-8">
+              <h3 className="text-xl font-bold mb-6 text-slate-800">
+                {t.supportWarranty}
               </h3>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <p>• Soporte técnico Apple 24/7</p>
-                <p>• AppleCare+ disponible</p>
-                <p>• Servicio autorizado en Colombia</p>
-                <p>• Chat con expertos certificados</p>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.appleSupport}</span>
+                </div>
+                <div className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.appleCare}</span>
+                </div>
+                <div className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.authorizedService}</span>
+                </div>
+                <div className="flex items-start">
+                  <div className="w-2 h-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full mr-3 mt-2 flex-shrink-0"></div>
+                  <span className="text-slate-600">{t.certifiedExperts}</span>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -356,134 +484,169 @@ export default function ProductPage() {
 
       {/* AI Chat Widget - Floating */}
       {isChatOpen && (
-        <div className="fixed bottom-4 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] animate-in slide-in-from-bottom-4 fade-in duration-300">
-          <Card className="h-auto flex flex-col shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+        <div className="fixed bottom-4 right-4 z-50 w-72 max-w-[calc(100vw-2rem)] h-auto animate-in slide-in-from-bottom-4 fade-in duration-300">
+          <div className="h-full flex flex-col shadow-lg border border-slate-200 bg-slate-50/95 backdrop-blur-md rounded-xl overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between p-3 border-b border-gray-200">
-              <div className="flex items-center space-x-2">
-                <div className="w-7 h-7 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <MessageCircle className="h-3.5 w-3.5 text-white" />
+            <div
+              className={`flex items-start justify-between px-3 py-2 border-b border-slate-200 transition-colors duration-300 ${
+                isAgoraConnected
+                  ? "bg-green-50/90 border-green-200"
+                  : "bg-slate-100/80"
+              }`}
+            >
+              <div className="flex items-start space-x-2">
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center mt-0.5 transition-all duration-300 ${
+                    isAgoraConnected
+                      ? "bg-gradient-to-r from-green-500 to-emerald-500 animate-pulse"
+                      : "bg-gradient-to-r from-blue-500 to-purple-600"
+                  }`}
+                >
+                  <MessageCircle className="h-3 w-3 text-white" />
                 </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-gray-900">
-                    Asistente IA
+                <div className="leading-tight">
+                  <h3 className="text-xs font-semibold text-slate-800 leading-none">
+                    {t.voiceAI}
+                    {isAgoraConnected && (
+                      <span className="ml-1 text-green-600">●</span>
+                    )}
                   </h3>
-                  <p className="text-xs text-gray-500">Conversación por voz</p>
+                  <p className="text-xs text-slate-500 leading-none">
+                    {isAgoraConnected
+                      ? "Active conversation"
+                      : t.voiceConversation}
+                  </p>
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0 hover:bg-gray-100"
-                onClick={() => {
-                  setIsChatOpen(false);
-                  if (isAgoraConnected) {
-                    stopAgoraAgent();
-                  }
-                }}
-              >
-                <X className="h-4 w-4" />
-              </Button>
+              <div className="flex items-center space-x-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 w-7 p-0 hover:bg-slate-200 rounded-full transition-colors"
+                  onClick={() => setIsMinimized(!isMinimized)}
+                >
+                  {isMinimized ? (
+                    <Maximize2 className="h-3 w-3" />
+                  ) : (
+                    <Minimize2 className="h-3 w-3" />
+                  )}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 w-7 p-0 hover:bg-slate-200 rounded-full transition-colors"
+                  onClick={() => {
+                    setIsChatOpen(false);
+                    setIsMinimized(false);
+                    if (isAgoraConnected) {
+                      stopAgoraAgent();
+                    }
+                  }}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </div>
             </div>
 
             {/* Content */}
-            <div className="p-4 space-y-4">
-              {/* Status Indicator */}
-              <div className="flex items-center justify-center">
-                <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
-                    isAgoraConnected
-                      ? "bg-green-100 text-green-600 scale-105"
-                      : isAgoraConnecting || agentId
-                      ? "bg-yellow-100 text-yellow-600"
-                      : "bg-gray-100 text-gray-400"
-                  }`}
-                >
-                  {isAgoraConnecting || (agentId && !isAgoraConnected) ? (
-                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-current border-t-transparent"></div>
-                  ) : isAgoraConnected ? (
-                    isMuted ? (
-                      <MicOff className="h-6 w-6" />
+            {!isMinimized && (
+              <div className="px-4 py-2 space-y-3">
+                {/* Status Indicator */}
+                <div className="flex items-center justify-center">
+                  <div
+                    className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 shadow-md ${
+                      isAgoraConnected
+                        ? "bg-gradient-to-r from-green-100 to-emerald-100 text-green-600 scale-105"
+                        : isAgoraConnecting || agentId
+                        ? "bg-gradient-to-r from-yellow-100 to-amber-100 text-yellow-600"
+                        : "bg-gradient-to-r from-slate-100 to-gray-100 text-slate-400"
+                    }`}
+                  >
+                    {isAgoraConnecting || (agentId && !isAgoraConnected) ? (
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-current border-t-transparent"></div>
+                    ) : isAgoraConnected ? (
+                      isMuted ? (
+                        <MicOff className="h-5 w-5" />
+                      ) : (
+                        <Mic className="h-5 w-5" />
+                      )
                     ) : (
-                      <Mic className="h-6 w-6" />
-                    )
-                  ) : (
-                    <MicOff className="h-6 w-6" />
+                      <MicOff className="h-5 w-5" />
+                    )}
+                  </div>
+                </div>
+
+                {/* Status Text */}
+                <div className="text-center">
+                  <p className="text-sm font-medium text-slate-800 mb-1">
+                    {connectionStatus}
+                  </p>
+                  {isAgoraConnected && (
+                    <p className="text-xs text-slate-600 bg-slate-100 rounded px-2 py-1">
+                      {t.speakNaturally}
+                    </p>
                   )}
                 </div>
-              </div>
 
-              {/* Status Text */}
-              <div className="text-center">
-                <p className="text-sm font-medium text-gray-900 mb-1">
-                  {connectionStatus}
-                </p>
-                {isAgoraConnected && (
-                  <p className="text-xs text-gray-500">
-                    Habla naturalmente sobre el producto
-                  </p>
-                )}
-              </div>
-
-              {/* Controls */}
-              <div className="flex flex-col space-y-2">
-                {!isAgoraConnected && !agentId ? (
-                  <Button
-                    onClick={startAgoraAgent}
-                    disabled={isAgoraConnecting}
-                    className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white border-0 h-10"
-                  >
-                    <Phone className="h-4 w-4 mr-2" />
-                    {isAgoraConnecting ? "Conectando..." : "Iniciar Llamada"}
-                  </Button>
-                ) : (
-                  <div className="flex space-x-2">
+                {/* Controls */}
+                <div className="flex flex-col space-y-2">
+                  {!isAgoraConnected && !agentId ? (
                     <Button
-                      onClick={toggleMute}
-                      variant="outline"
-                      className="flex-1 h-10 border-gray-300 hover:bg-gray-50"
-                      disabled={!isAgoraConnected}
+                      onClick={startAgoraAgent}
+                      disabled={isAgoraConnecting}
+                      className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white border-0 h-8 text-sm"
                     >
-                      {isMuted ? (
-                        <MicOff className="h-4 w-4 mr-1" />
-                      ) : (
-                        <Mic className="h-4 w-4 mr-1" />
-                      )}
-                      {isMuted ? "Activar" : "Silenciar"}
+                      <Phone className="h-4 w-4 mr-2" />
+                      {isAgoraConnecting ? t.connecting : t.startCall}
                     </Button>
-                    <Button
-                      onClick={stopAgoraAgent}
-                      variant="destructive"
-                      className="flex-1 h-10 bg-red-500 hover:bg-red-600"
-                    >
-                      <PhoneOff className="h-4 w-4 mr-1" />
-                      Finalizar
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {/* Quick Info */}
-              {!isAgoraConnected && !agentId && (
-                <div className="text-center">
-                  <p className="text-xs text-gray-500 mb-2">
-                    Obtén información instantánea sobre precios, características
-                    y disponibilidad
-                  </p>
-                  <div className="flex items-center justify-center space-x-4 text-xs text-gray-400">
-                    <div className="flex items-center space-x-1">
-                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                      <span>Tiempo real</span>
+                  ) : (
+                    <div className="flex space-x-2">
+                      <Button
+                        onClick={toggleMute}
+                        variant="outline"
+                        className="flex-1 h-8 border-slate-300 hover:bg-slate-100 text-xs"
+                        disabled={!isAgoraConnected}
+                      >
+                        {isMuted ? (
+                          <MicOff className="h-3 w-3 mr-1" />
+                        ) : (
+                          <Mic className="h-3 w-3 mr-1" />
+                        )}
+                        {isMuted ? t.activate : t.mute}
+                      </Button>
+                      <Button
+                        onClick={stopAgoraAgent}
+                        variant="destructive"
+                        className="flex-1 h-8 bg-red-500 hover:bg-red-600 text-xs"
+                      >
+                        <PhoneOff className="h-3 w-3 mr-1" />
+                        {t.end}
+                      </Button>
                     </div>
-                    <div className="flex items-center space-x-1">
-                      <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                      <span>IA especializada</span>
-                    </div>
-                  </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </Card>
+
+                {/* Quick Info */}
+                {!isAgoraConnected && !agentId && (
+                  <div className="text-center">
+                    <p className="text-xs text-gray-500 mb-2">
+                      {t.instantInfo}
+                    </p>
+                    <div className="flex items-center justify-center space-x-4 text-xs text-gray-400">
+                      <div className="flex items-center space-x-1">
+                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+                        <span>{t.realTime}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                        <span>{t.aiSpecialized}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

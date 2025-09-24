@@ -1,14 +1,36 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { translations } from "@/lib/translations";
 
 export async function POST(request: NextRequest) {
-  try {
-    const { agentId } = await request.json();
+  const { agentId, language = "en-US" } = await request.json();
 
+  // Language-specific configurations
+  const languageMap: Record<
+    string,
+    "en" | "es" | "pt" | "zh" | "ar" | "ja" | "fr" | "de" | "es_es" | "it"
+  > = {
+    "en-US": "en",
+    "es-CO": "es",
+    "es-AR": "ar",
+    "pt-BR": "pt",
+    "zh-CN": "zh",
+    "ja-JP": "ja",
+    "fr-FR": "fr",
+    "de-DE": "de",
+    "es-ES": "es_es",
+    "it-IT": "it",
+  };
+
+  const langKey = languageMap[language] || "en";
+
+  const t = translations[langKey];
+
+  try {
     if (!agentId) {
       return NextResponse.json(
         {
           success: false,
-          error: "Agent ID requerido",
+          error: t.agentIdRequired,
         },
         { status: 400 }
       );
@@ -43,7 +65,7 @@ export async function POST(request: NextRequest) {
       } catch (e) {
         errorResult = { message: response.statusText };
       }
-        console.log("Agora stop API error response:", errorResult);
+      console.log("Agora stop API error response:", errorResult);
       throw new Error(
         `Agora API error: ${response.status} ${
           response.statusText
@@ -57,14 +79,14 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "Agente de IA desconectado exitosamente",
+      message: t.agentStoppedSuccess,
     });
   } catch (error) {
     console.error("Error stopping Agora agent:", error);
     return NextResponse.json(
       {
         success: false,
-        error: "Error al detener el agente de IA",
+        error: t.agentStopError,
       },
       { status: 500 }
     );
