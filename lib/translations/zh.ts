@@ -63,7 +63,7 @@ export const zh = {
   whyChoose: "为什么选择iPhone 17 Pro？",
   performance: "• A19 Pro芯片提供卓越性能",
   photography: "• 专业摄影，3倍光学变焦",
-  premiumDesign: "• 优质钛金属超轻设计",
+  premiumDesign: "• 优质铝制一体式设计",
   iosUpdates: "• 多年iOS更新保障",
   appleEcosystem: "• 完整苹果生态系统",
 

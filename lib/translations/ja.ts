@@ -61,9 +61,9 @@ export const ja = {
 
   // Why Choose
   whyChoose: "なぜiPhone 17 Proを選ぶのか？",
-  performance: "• A17 Proチップによる卓越したパフォーマンス",
+  performance: "• A19 Proチップによる卓越したパフォーマンス",
   photography: "• 3倍光学ズームによるプロフェッショナル写真",
-  premiumDesign: "• プレミアムチタン超軽量デザイン",
+  premiumDesign: "• プレミアムアルミニウム一体型デザイン",
   iosUpdates: "• 長年にわたるiOSアップデート保証",
   appleEcosystem: "• 完全なAppleエコシステム",
 

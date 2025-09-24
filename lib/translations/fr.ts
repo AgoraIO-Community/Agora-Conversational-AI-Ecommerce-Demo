@@ -63,9 +63,9 @@ export const fr = {
 
   // Why Choose
   whyChoose: "Pourquoi choisir l'iPhone 17 Pro ?",
-  performance: "• Performance exceptionnelle avec la puce A17 Pro",
+  performance: "• Performance exceptionnelle avec la puce A19 Pro",
   photography: "• Photographie professionnelle avec zoom optique 3x",
-  premiumDesign: "• Design premium en titane ultra-léger",
+  premiumDesign: "• Design unibody en aluminium premium",
   iosUpdates: "• Mises à jour iOS garanties pendant des années",
   appleEcosystem: "• Écosystème Apple complet",
 

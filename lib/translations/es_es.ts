@@ -63,10 +63,10 @@ export const es_es = {
   weight: "Peso:",
 
   // Why Choose
-  whyChoose: "¿Por qué elegir iPhone 15 Pro?",
-  performance: "• Rendimiento excepcional con chip A17 Pro",
+  whyChoose: "¿Por qué elegir iPhone 17 Pro?",
+  performance: "• Rendimiento excepcional con chip A19 Pro",
   photography: "• Fotografía profesional con zoom óptico 3x",
-  premiumDesign: "• Diseño premium en titanio ultraliviano",
+  premiumDesign: "• Diseño unibody de aluminio premium",
   iosUpdates: "• Actualizaciones iOS garantizadas por años",
   appleEcosystem: "• Ecosistema Apple completo",
 
