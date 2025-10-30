@@ -1,4 +1,4 @@
-# 🛍️ Agora E-Commerce Voice AI Demo
+# 🛍️ Agora Conversational AI - E-Commerce Demo
 
 A modern e-commerce product page with an integrated AI voice assistant powered by Agora Conversational AI. Users can have real-time voice conversations with an AI sales agent to get product information, pricing, and assistance with purchasing decisions.
 
