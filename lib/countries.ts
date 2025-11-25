@@ -19,6 +19,15 @@ export const countries: Country[] = [
     currency: "USD",
   },
   {
+    code: "mx",
+    name: "México",
+    flag: "🇲🇽",
+    language: "es",
+    apiLanguage: "es-MX",
+    ttsVoice: "es-MX-DaliaNeural",
+    currency: "MXN",
+  },
+  {
     code: "co",
     name: "Colombia",
     flag: "🇨🇴",

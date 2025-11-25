@@ -10,6 +10,7 @@ export async function POST(request: NextRequest) {
     "en" | "es" | "pt" | "zh" | "ar" | "ja" | "fr" | "de" | "es_es" | "it"
   > = {
     "en-US": "en",
+    "es-MX": "es",
     "es-CO": "es",
     "es-AR": "ar",
     "pt-BR": "pt",
@@ -65,7 +66,9 @@ export async function POST(request: NextRequest) {
             region: process.env.AZURE_TTS_REGION || "eastus",
             speed: 1.2,
             voice_name:
-              language === "es-CO"
+              language === "es-MX"
+                ? "es-MX-DaliaNeural"
+                : language === "es-CO"
                 ? "es-CO-SalomeNeural"
                 : language === "es-AR"
                 ? "es-AR-ElenaNeural"
